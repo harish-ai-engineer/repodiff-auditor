@@ -8,7 +8,6 @@ import {
   Search, Settings, ShieldCheck, Sparkles, Sun, TerminalSquare, X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useTheme } from "next-themes";
 import type { LucideIcon } from "lucide-react";
 import type { ComparisonResult, EvidenceAnswer, FileChange } from "@/lib/types";
 
@@ -47,7 +46,7 @@ export function RepoAuditor() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<EvidenceAnswer | null>(null);
   const [asking, setAsking] = useState(false);
-  const { resolvedTheme, setTheme } = useTheme();
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   const current = result?.changes.find((change) => change.path === selected) ?? result?.changes[0];
   const filteredChanges = useMemo(
@@ -104,6 +103,12 @@ export function RepoAuditor() {
     URL.revokeObjectURL(url);
   }
 
+  function toggleTheme() {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    document.documentElement.classList.toggle("dark", nextTheme === "dark");
+    setTheme(nextTheme);
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center border-b border-border bg-background/90 px-4 backdrop-blur-xl">
@@ -116,8 +121,8 @@ export function RepoAuditor() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           <div className="hidden items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/8 px-3 py-1.5 text-xs text-emerald-400 sm:flex"><span className="size-1.5 rounded-full bg-emerald-400" /> Source stays local</div>
-          <button onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")} className="rounded-lg border border-border p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Toggle theme">
-            {resolvedTheme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          <button onClick={toggleTheme} className="rounded-lg border border-border p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Toggle theme">
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
         </div>
       </header>
@@ -158,7 +163,7 @@ export function RepoAuditor() {
                 </div>
               </div>
               {active === "Overview" && <Overview result={result} onNavigate={setActive} />}
-              {active === "File Diff" && <FileDiffView changes={filteredChanges} current={current} selected={selected} setSelected={setSelected} search={search} setSearch={setSearch} theme={resolvedTheme} />}
+              {active === "File Diff" && <FileDiffView changes={filteredChanges} current={current} selected={selected} setSelected={setSelected} search={search} setSearch={setSearch} theme={theme} />}
               {active === "Feature Matrix" && <FeatureMatrix result={result} />}
               {active === "Dependency Graph" && <DependencyGraph result={result} />}
               {active === "License Audit" && <LicenseAudit result={result} />}
