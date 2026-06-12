@@ -1,0 +1,29 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Comparison {
+  id          String   @id @default(cuid())
+  name        String
+  sourceA     String
+  sourceB     String
+  refA        String?
+  refB        String?
+  summaryJson String
+  createdAt   DateTime @default(now())
+  reports     Report[]
+}
+
+model Report {
+  id           String     @id @default(cuid())
+  comparisonId String
+  format       String
+  content      String
+  createdAt    DateTime   @default(now())
+  comparison   Comparison @relation(fields: [comparisonId], references: [id], onDelete: Cascade)
+}

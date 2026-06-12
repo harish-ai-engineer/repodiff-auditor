@@ -1,0 +1,14 @@
+services:
+  repodiff:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: file:/data/repodiff.db
+      REPODIFF_ALLOWED_ROOTS: /repositories
+    volumes:
+      - repodiff-data:/data
+      - ${REPOSITORY_ROOT:-./samples}:/repositories:ro
+
+volumes:
+  repodiff-data:

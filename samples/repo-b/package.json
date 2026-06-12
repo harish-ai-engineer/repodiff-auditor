@@ -1,0 +1,8 @@
+{
+  "name": "sample-shop",
+  "version": "2.1.0",
+  "dependencies": {
+    "express": "^5.1.0",
+    "stripe": "^18.0.0"
+  }
+}
